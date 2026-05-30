@@ -1,5 +1,6 @@
 #include <iostream>
 #include <sstream>
+#include <fstream>
 
 #include <winsock2.h>
 
@@ -65,14 +66,21 @@ int main() {
 
     std::cout << method << ' ' << path << ' ' << version << '\n';
 
-    std::string response = "HTTP/1.1 200 OK\r\n"
-                           "Content-Type: text/plain\r\n"
-                           "Content-Length: 18\r\n"
-                           "Connection: close\r\n"
-                           "\r\n"
-                           "Hello from server!";
+    std::ifstream in("../" + path);
+    std::string content{};
+    std::stringstream fileBuf;
+    fileBuf << in.rdbuf();
+    content = fileBuf.str();
 
-    send(clientSocket, response.c_str(), response.length(), 0);
+    std::stringstream response;
+    response << "HTTP/1.1 200 OK\r\n"
+        << "Content-Type: text/html\r\n"
+        << "Content-Length: " << content.length() << "\r\n"
+        << "Connection: close\r\n"
+        << "\r\n"
+        << content;
+
+    send(clientSocket, response.str().c_str(), response.str().length(), 0);
 
     closesocket(clientSocket);
     closesocket(serverSocket);
